@@ -41,10 +41,18 @@ class DNSEClient:
     def get_balances(self, account_no, dry_run=False):
         return self._request("GET", f"/accounts/{account_no}/balances", dry_run=dry_run)
 
-    def get_loan_packages(self, account_no, market_type, symbol=None, dry_run=False):
+    def get_loan_packages(self, account_no, market_type, symbol=None, dry_run=False, include_all=None):
+        """List loan packages; include_all=True opts in to all STOCK/DERIVATIVE packages.
+
+        Omitting include_all preserves the existing API request and response behavior.
+        """
         query = {"marketType": market_type}
         if symbol:
             query["symbol"] = symbol
+        if include_all is not None:
+            if not isinstance(include_all, bool):
+                raise TypeError("include_all must be a bool or None")
+            query["includeAll"] = "true" if include_all else "false"
         return self._request(
             "GET",
             f"/accounts/{account_no}/loan-packages",
@@ -52,10 +60,21 @@ class DNSEClient:
             dry_run=dry_run,
         )
 
+    def get_loan_package_detail(self, account_no, loan_package_id, market_type, symbol, dry_run=False):
+        """Get exactly one STOCK or DERIVATIVE loan package by its ID."""
+        return self._request(
+            "GET",
+            f"/accounts/{account_no}/loan-packages/{loan_package_id}",
+            query={"marketType": market_type, "symbol": symbol},
+            version="2026-01-01",
+            dry_run=dry_run,
+        )
+
     def get_loans(
             self,
             account_no,
             market_type,
+            loan_status="DISBURSED",
             disbursement_from=None,
             disbursement_to=None,
             due_date_from=None,
@@ -65,7 +84,7 @@ class DNSEClient:
             page_size=None,
             dry_run=False,
     ):
-        query = {"marketType": market_type}
+        query = {"marketType": market_type, "loanStatus": loan_status}
         if disbursement_from is not None:
             query["disbursementFrom"] = disbursement_from
         if disbursement_to is not None:
@@ -86,6 +105,37 @@ class DNSEClient:
             query=query,
             dry_run=dry_run,
         )
+
+    def get_loan_by_id(
+            self,
+            account_no,
+            loan_id,
+            market_type,
+            version="2026-01-01",
+            dry_run=False,
+    ):
+        return self._request(
+            "GET",
+            f"/accounts/{account_no}/loans/{loan_id}",
+            query={"marketType": market_type},
+            version=version,
+            dry_run=dry_run,
+        )
+
+    def get_pnl_reports(self, account_no, market_type, from_date, to_date, symbol=None,
+                        page_index=None, page_size=None, loan_package_id=None, dry_run=False):
+        """Get STOCK or DERIVATIVE profit/loss reports for one account."""
+        query = {"marketType": market_type, "fromDate": from_date, "toDate": to_date}
+        if symbol is not None:
+            query["symbol"] = symbol
+        if page_index is not None:
+            query["pageIndex"] = page_index
+        if page_size is not None:
+            query["pageSize"] = page_size
+        if loan_package_id is not None:
+            query["loanPackageId"] = loan_package_id
+        return self._request("GET", f"/accounts/{account_no}/pnl-reports", query=query,
+                             version="2026-01-01", dry_run=dry_run)
 
     def get_positions(self, account_no, market_type, dry_run=False):
         return self._request(
@@ -128,6 +178,44 @@ class DNSEClient:
                              headers={"trading-token": trading_token},
                              version=version,
                              dry_run=dry_run)
+
+    def get_payment_configs(self, account_no, market_type, payment_type, version="2026-01-01", dry_run=False):
+        return self._request(
+            "GET",
+            f"/accounts/{account_no}/payment-configs",
+            query={"marketType": market_type, "paymentType": payment_type},
+            version=version,
+            dry_run=dry_run,
+        )
+
+    def put_payment_configs(self, account_no, market_type, payment_type, payload, version="2026-01-01", dry_run=False):
+        return self._request(
+            "PUT",
+            f"/accounts/{account_no}/payment-configs",
+            query={"marketType": market_type, "paymentType": payment_type},
+            body=payload,
+            version=version,
+            dry_run=dry_run,
+        )
+
+    def get_position_payment_configs(self, position_id, market_type, payment_type, version="2026-01-01", dry_run=False):
+        return self._request(
+            "GET",
+            f"/positions/{position_id}/payment-configs",
+            query={"marketType": market_type, "paymentType": payment_type},
+            version=version,
+            dry_run=dry_run,
+        )
+
+    def put_position_payment_configs(self, position_id, market_type, payment_type, payload, version="2026-01-01", dry_run=False):
+        return self._request(
+            "PUT",
+            f"/positions/{position_id}/payment-configs",
+            query={"marketType": market_type, "paymentType": payment_type},
+            body=payload,
+            version=version,
+            dry_run=dry_run,
+        )
 
     def post_position_pnl_configs(self, market_type, position_id, payload, trading_token, version=None, dry_run=False):
         headers = {"trading-token": trading_token}
@@ -405,6 +493,24 @@ class DNSEClient:
         return self._request(
             "GET",
             "/market/instruments",
+            query=query if query else None,
+            version=version,
+            dry_run=dry_run,
+        )
+
+    def get_corporate_actions(
+        self, page=None, page_size=None, time_range=None, version=None, dry_run=False
+    ):
+        query = {}
+        if page is not None:
+            query["page"] = page
+        if page_size is not None:
+            query["page_size"] = page_size
+        if time_range is not None:
+            query["time_range"] = time_range
+        return self._request(
+            "GET",
+            "/market/corporate-actions",
             query=query if query else None,
             version=version,
             dry_run=dry_run,

@@ -24,7 +24,7 @@ from .exceptions import (
     SubscriptionError,
     ConnectionClosed,
 )
-from .models import Trade, Quote, Ohlc, Order, AccountUpdate, ExpectedPrice, SecurityDefinition, TradeExtra, \
+from .models import Trade, Quote, Ohlc, Order, ExpectedPrice, SecurityDefinition, TradeExtra, \
     MarketIndex, ForeignInvestor, Position, EstimatedMarketIndex, Session, IndexInfluence
 
 logger = logging.getLogger(__name__)
@@ -53,7 +53,6 @@ _MSG_TYPE_MAP = {
     "mi": ("market_index", MarketIndex, None),
     "emi": ("estimated_market_index", EstimatedMarketIndex, "marketIndex"),
     "ii": ("market_index_influence", IndexInfluence, None),
-    "a": ("account", AccountUpdate, None),
     "f": ("foreign", ForeignInvestor, None),
     "s": ("session", Session, None),
 }
@@ -467,14 +466,6 @@ class TradingClient:
 
         if on_position:
             self.on("position", on_position)
-
-    async def subscribe_account(
-            self, on_account: Optional[Callable[[AccountUpdate], None]] = None
-    ) -> None:
-        await self._subscribe_channel("account", [])
-
-        if on_account:
-            self.on("account", on_account)
 
     async def _subscribe_channel(
             self, channel: str, symbols: List[str], **kwargs

@@ -7038,7 +7038,7 @@ paths:
                     example: 9ab81e9c-8a81-45aa-8190-b69a1c179d52
                     description: Token đặt lệnh
               example:
-                tradingToken: 9ab81e9c-8a81-45aa-8190-b69a1c179d52
+                tradingToken: 00000000-0000-4000-8000-000000000000
         '400':
           description: Yêu cầu không hợp lệ
           headers:
@@ -9538,7 +9538,7 @@ paths:
                     totalOfferQtty: 0
                     totalBidQtty: 0
                     time: '2026-08-03 10:39:24.198'
-                nextPageToken: MTM2NDYxOV8yMDI2LTA1LTI2VDA0OjI3OjQyLjQyNFo=
+                nextPageToken: example-page-token
         '400':
           description: Yêu cầu không hợp lệ
           content:
@@ -10553,7 +10553,7 @@ paths:
                     foreignerOrderLimitQuantity: 62397864
                     foreignerBuyPossibleQuantity: 265119351
                     time: '2026-08-03 11:01:00.089'
-                nextPageToken: Nl8yXzQwX0FDQl8yMDI2LTA2LTExVDA2OjU0OjAwLjM2OFo=
+                nextPageToken: example-page-token
         '400':
           description: Yêu cầu không hợp lệ
           content:

@@ -2,14 +2,13 @@
 
 This module provides typed data models for all message types:
 - Market data: Trade, Quote, OHLC, ExpectedPrice, TradeExtra, SecurityDefinition
-- Private channels: Order, Position, AccountUpdate
+- Private channels: Order, Position
 
 All models support parsing from both abbreviated (MessagePack) and full (JSON) field names.
 """
 
 from dataclasses import dataclass, field
 from datetime import datetime
-from decimal import Decimal
 from typing import Optional, List, Dict, Any, Tuple
 
 
@@ -438,6 +437,14 @@ class Order:
     transDate: str
     createdDate: str
     modifiedDate: str
+    orderCategory: Optional[str] = None
+    stopPrice: Optional[float] = None
+    stopOrderPrice: Optional[float] = None
+    conditionOperator: Optional[str] = None
+    durationType: Optional[str] = None
+    durationDateTime: Optional[str] = None
+    errorMessage: Optional[str] = None
+    externalOrderId: Optional[int] = None
     receivedAt: Optional[float] = field(default=None, repr=False)
 
     @classmethod
@@ -466,6 +473,14 @@ class Order:
             transDate=data.get("transDate"),
             createdDate=data.get("createdDate"),
             modifiedDate=data.get("modifiedDate"),
+            orderCategory=data.get("orderCategory"),
+            stopPrice=data.get("stopPrice"),
+            stopOrderPrice=data.get("stopOrderPrice"),
+            conditionOperator=data.get("conditionOperator"),
+            durationType=data.get("durationType"),
+            durationDateTime=data.get("durationDateTime"),
+            errorMessage=data.get("errorMessage"),
+            externalOrderId=data.get("externalOrderId"),
             receivedAt=data.get("_receivedAt"),
         )
 
@@ -632,34 +647,4 @@ class Session:
             tscProdGrpId=data.get("tscProdGrpId", ""),
             time=parse_timestamp(data.get("sendingTime")),
             receivedAt=data.get("_receivedAt"),
-        )
-
-
-@dataclass
-class AccountUpdate:
-    cash: Decimal
-    buyingPower: Decimal
-    portfolioValue: Decimal
-    equity: Decimal
-    timestamp: datetime
-
-    @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "AccountUpdate":
-        """Parse account update from message data.
-
-        Args:
-            data: Raw message dict with either abbreviated or full field names
-
-        Returns:
-            AccountUpdate instance
-
-        Example:
-            >>> AccountUpdate.from_dict({"c": "10000.00", "bp": "20000.00", ...})
-        """
-        return cls(
-            cash=Decimal(str(data.get("cash"))),
-            buyingPower=Decimal(str(data.get("buyingPower"))),
-            portfolioValue=Decimal(str(data.get("portfolioValue"))),
-            equity=Decimal(str(data.get("equity"))),
-            timestamp=datetime.fromtimestamp((data.get("timestamp")) / 1000)
         )

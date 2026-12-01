@@ -17,6 +17,7 @@ def main():
     status, body = client.get_loans(
         account_no="0001000115",
         market_type="STOCK",
+        loan_status="DISBURSED",
         disbursement_from="2026-06-01",
         disbursement_to="2026-07-31",
         due_date_from="2026-09-01",

@@ -2,7 +2,7 @@
 Market data subscription example.
 
 Demonstrates:
-- Subscribing to OHLCV updates
+- Subscribing to completed OHLCV candles with a chosen resolution
 
 This example shows how to receive real-time market data for multiple symbols.
 """
@@ -19,11 +19,13 @@ from dnse.websocket.models import Ohlc
 
 
 async def main():
+    # Set DNSE_API_KEY and DNSE_API_SECRET in your environment before running.
     # Initialize client
     encoding = "msgpack"  # json or msgpack
+    resolution = "1"  # 1, 3, 5, 15, 30, 1H, 1D, 1W
     client = TradingClient(
-        api_key="eyJvcmciOiJkbnNlIiwiaWQiOiIwOTU0MDY3MzExYjE0Njc5OTI2MTQ4MDc1NTQ2MDA5MCIsImgiOiJtdXJtdXIxMjgifQ==",
-        api_secret="QUs5hkSLxBi4laYlkkX8ShwZfJEfN0TIRu61U5yU3DhvJjDAifTq_OoKQlZcEvMA0a0zdj9M4gOxN4Tp0NR4VA",
+        api_key=os.environ["DNSE_API_KEY"],
+        api_secret=os.environ["DNSE_API_SECRET"],
         base_url="wss://ws-openapi-uat.dnse.com.vn",
         encoding=encoding,
     )
@@ -37,11 +39,11 @@ async def main():
     await client.connect()
     print(f"Connected! Session ID: {client._session_id}\n")
 
-    print("Subscribing to ohlc closed for SSI, VN30F1M and VN30...")
-    # internal 1 3 5 15 30 1H 1D 1W
-    await client.subscribe_ohlc_closed(["SSI", "VN30F1M", "VN30"], on_ohlc=handle_ohlc, encoding=encoding)
-
-    # Subscribe to 1-minute OHLC
+    print(f"Subscribing to ohlc closed for SSI, VN30F1M and VN30 (resolution={resolution})...")
+    await client.subscribe_ohlc_closed(
+        ["SSI", "VN30F1M", "VN30"], resolution=resolution,
+        on_ohlc=handle_ohlc, encoding=encoding,
+    )
 
     print("\nReceiving market data (will run for 1 hour)...\n")
 

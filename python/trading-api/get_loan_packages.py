@@ -18,6 +18,7 @@ def main():
         account_no="0001000115",
         market_type="STOCK",
         symbol="SCR",
+        include_all=False,  # Optional: all matching packages; omit for the default selection.
         dry_run=False,
     )
     print(status, body)
